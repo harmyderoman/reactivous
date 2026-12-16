@@ -38,7 +38,7 @@ function MyComponent() {
 
 Reactivous ships both an ES module and a CommonJS build, with TypeScript types for each, so `import` and `require` both work.
 
-The methods each hook returns are memoized. `push`, `update`, `updateAll` and `setState` keep the same identity for the component's lifetime; `remove` and `removeAll` change only when the array does. You can pass them to memoized children or list them in `useEffect` dependencies.
+The methods each hook returns keep the same identity for the component's lifetime, so you can pass them to memoized children or list them in `useEffect` dependencies. They always act on the latest array: several calls in one event handler see each other's changes.
 
 ## Hooks
 
@@ -46,7 +46,14 @@ Reactivous includes several custom hooks to help you manage state and handle com
 
 ### useArray
 
-The `useArray` hook provides a simple way to manage an array of values in your component's state. It returns an instance that contain the state of array and a set of methods to manipulate the array.
+The `useArray` hook provides a simple way to manage an array of values in your component's state. It returns the array (`state`) and a set of methods to change it:
+
+- `push(item)` appends an item.
+- `remove(index)` removes the item at `index` and returns it.
+- `update(index, item)` replaces the item at `index`.
+- `setState(arrayOrUpdater)` works like the setter from `useState`.
+
+`remove` and `update` do nothing when `index` is out of range (negative, too large or not an integer); `remove` then returns `undefined`.
 
 ```tsx
 import { useArray } from 'reactivous';
@@ -73,7 +80,12 @@ export default FruitsList
 
 ### useObjectsArray
 
-The `useObjectsArray` hook is similar to useArray, but it's designed to work with arrays of objects(records, dictionaries). It provide two additional methods: `removeAll` and `updateAll`. They get a key(looks like `{ id: 'qazwsxedc' }`) of desired object in order to find it and then delete or update all objects that contain the given key.
+The `useObjectsArray` hook is similar to `useArray`, but it's designed to work with arrays of objects (records, dictionaries). Its `update(index, changes)` merges `changes` into the item instead of replacing it, and it adds two methods:
+
+- `removeAll(query)` removes every matching item and returns the removed items.
+- `updateAll(query, changes)` merges `changes` into every matching item.
+
+A query such as `{ id: 'qazwsxedc' }` or `{ type: 'fruit', color: 'red' }` matches an item when **every** property in the query equals the item's property. Values are compared with `Object.is`, so `'1'` does not match `1` and `null` does not match `undefined`. An empty query `{}` matches nothing.
 
 ```tsx
 import { useObjectsArray } from 'reactivous';

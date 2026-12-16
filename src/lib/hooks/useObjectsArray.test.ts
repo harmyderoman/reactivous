@@ -100,7 +100,7 @@ describe('useObjectsArray', () => {
     expect(result.current.state).toEqual([{ name: 'Jack', age: 31 }])
   })
 
-  test('should keep push, updateAll and update stable between renders', () => {
+  test('should keep every method stable between renders', () => {
     const { result } = renderHook(() => useObjectsArray([{ id: 'a' }]))
     const before = result.current
 
@@ -108,8 +108,87 @@ describe('useObjectsArray', () => {
       result.current.push({ id: 'b' })
     })
     expect(result.current.push).toBe(before.push)
+    expect(result.current.remove).toBe(before.remove)
+    expect(result.current.removeAll).toBe(before.removeAll)
     expect(result.current.updateAll).toBe(before.updateAll)
     expect(result.current.update).toBe(before.update)
+  })
+
+  test('should treat an empty query as matching nothing', () => {
+    const INIT_STATE = [{ id: 1 }, { id: 2 }]
+    const { result } = renderHook(() => useObjectsArray(INIT_STATE))
+    let removed: unknown
+
+    act(() => {
+      removed = result.current.removeAll({})
+      result.current.updateAll({}, { id: 0 })
+    })
+    expect(removed).toEqual([])
+    expect(result.current.state).toBe(INIT_STATE)
+  })
+
+  test('should match on every property of the query', () => {
+    const { result } = renderHook(() => useObjectsArray([{ a: 1, b: 1 }, { a: 1, b: 2 }]))
+
+    act(() => {
+      result.current.removeAll({ a: 1, b: 2 })
+    })
+    expect(result.current.state).toEqual([{ a: 1, b: 1 }])
+
+    act(() => {
+      result.current.updateAll({ a: 1, b: 2 }, { a: 9 })
+    })
+    expect(result.current.state).toEqual([{ a: 1, b: 1 }])
+  })
+
+  test('should compare values strictly', () => {
+    const { result } = renderHook(() => useObjectsArray<{ id?: unknown }>([
+      { id: 1 }, { id: '1' }, { id: null }, { id: undefined }, {},
+    ]))
+
+    act(() => {
+      result.current.removeAll({ id: '1' })
+    })
+    expect(result.current.state).toEqual([{ id: 1 }, { id: null }, { id: undefined }, {}])
+
+    act(() => {
+      result.current.removeAll({ id: null })
+    })
+    expect(result.current.state).toEqual([{ id: 1 }, { id: undefined }, {}])
+  })
+
+  test('should return the right items from several removeAll calls in one event', () => {
+    const { result } = renderHook(() => useObjectsArray([{ id: 'a' }, { id: 'b' }]))
+    let first: unknown
+    let second: unknown
+
+    act(() => {
+      first = result.current.removeAll({ id: 'a' })
+      second = result.current.removeAll({ id: 'a' })
+    })
+    expect(first).toEqual([{ id: 'a' }])
+    expect(second).toEqual([])
+  })
+
+  test('should keep the same array when nothing matches', () => {
+    const INIT_STATE = [{ id: 'a' }]
+    const { result } = renderHook(() => useObjectsArray(INIT_STATE))
+
+    act(() => {
+      result.current.removeAll({ id: 'z' })
+      result.current.updateAll({ id: 'z' }, { id: 'y' })
+    })
+    expect(result.current.state).toBe(INIT_STATE)
+  })
+
+  test.each([-1, 1, 1.5])('should ignore update(%s)', (index) => {
+    const INIT_STATE = [{ id: 'a', value: 0 }]
+    const { result } = renderHook(() => useObjectsArray(INIT_STATE))
+
+    act(() => {
+      result.current.update(index, { value: 1 })
+    })
+    expect(result.current.state).toBe(INIT_STATE)
   })
 
 })
