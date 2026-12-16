@@ -57,7 +57,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/harmyderoman/reactivous"
+    "url": "git+https://github.com/harmyderoman/reactivous.git"
   },
   "keywords": [],
   "author": "Roman Garmider",
