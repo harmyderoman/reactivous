@@ -20,11 +20,7 @@
     "baseUrl": ".",
      "paths": {
       "reactivous": [ "src/lib/index.ts" ]
-    },
-    "typeRoots": [
-      "node_modules/@types",
-      "src/lib/index.d.ts"
-    ]
+    }
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]
