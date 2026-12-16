@@ -11,6 +11,12 @@
 - `remove` and `removeAll` return what they actually removed, even when called several times in one event. Before, they read the array from the last render.
 - `setState` runs an updater function right away against the latest array, instead of queueing it for React.
 
+### Features
+
+- `remove` and `removeAll` now also keep their identity between renders, so every method a hook returns is stable.
+
+## 0.1.1
+
 ### Fixes
 
 - `require('reactivous')` returned an empty object: the CommonJS build is now `dist/reactivous.umd.cjs`.
@@ -20,7 +26,7 @@
 
 ### Features
 
-- Every method a hook returns keeps its identity between renders.
+- `push`, `update`, `updateAll` and `setState` keep their identity between renders.
 - New exported types: `UseArrayResult`, `UseObjectsArrayResult` and `ArrayItem`.
 - The package declares `sideEffects: false`.
 
