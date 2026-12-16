@@ -1,7 +1,4 @@
-import { useArray } from "./hooks/useArray";
-import { useObjectsArray } from "./hooks/useObjectsArray";
-
-export {
-  useArray,
-  useObjectsArray
-}
+export { useArray } from './hooks/useArray'
+export type { UseArrayResult } from './hooks/useArray'
+export { useObjectsArray } from './hooks/useObjectsArray'
+export type { ArrayItem, UseObjectsArrayResult } from './hooks/useObjectsArray'

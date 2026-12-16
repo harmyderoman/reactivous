@@ -28,13 +28,17 @@ To use Reactivous in your project, simply import the functions or hooks you need
 import { useArray } from 'reactivous'
 
 function MyComponent() {
-  const myArray = useArray([])
+  const myArray = useArray<string>([])
 
   return (
-    <ul>{myArray.state.map(item => <li>{item}</li>)}</ul>
+    <ul>{myArray.state.map((item, index) => <li key={index}>{item}</li>)}</ul>
   )
 }
 ```
+
+Reactivous ships both an ES module and a CommonJS build, with TypeScript types for each, so `import` and `require` both work.
+
+The methods each hook returns are memoized. `push`, `update`, `updateAll` and `setState` keep the same identity for the component's lifetime; `remove` and `removeAll` change only when the array does. You can pass them to memoized children or list them in `useEffect` dependencies.
 
 ## Hooks
 

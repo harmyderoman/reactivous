@@ -1,18 +1,10 @@
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-import { useArray, useObjectsArray } from '../lib/index'
 import Example from './example'
 import ExampleTwo from './exampleTwo'
 
-type User = {
-  name: string,
-}
-
 function App() {
-  const array = useArray([ 'a', 'b', 'c'])
-  const users = useObjectsArray<User>([ {'name': "Jack" }, {'name': "Melany" }, {'name': 'Conor' }])
-
   return (
     <div className="App">
       <div>
