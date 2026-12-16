@@ -1,25 +1,21 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
+    "target": "ES2022",
     "useDefineForClassFields": true,
-    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["vite/client"],
     "allowJs": false,
-    "allowSyntheticDefaultImports": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
-    "module": "ESNext",
-    "moduleResolution": "Node",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "declaration": true,
     "skipLibCheck": true,
-     "esModuleInterop": true ,
-     "declarationMap": true,
-    "baseUrl": ".",
-     "paths": {
-      "reactivous": [ "src/lib/index.ts" ]
+    "paths": {
+      "reactivous": ["./src/lib/index.ts"]
     }
   },
   "include": ["src"],

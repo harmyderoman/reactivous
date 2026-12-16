@@ -1,27 +1,30 @@
-import { copyFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import react from '@vitejs/plugin-react-swc'
-import { defineConfig } from 'vite'
-
 import dts from 'vite-plugin-dts'
-import tsConfigPaths from 'vite-tsconfig-paths'
-import * as packageJson from './package.json'
-// https://vitejs.dev/config/
+import { defineConfig } from 'vitest/config'
+
+import packageJson from './package.json' with { type: 'json' }
+
+// https://vite.dev/config/
 export default defineConfig(({ command }) => ({
   plugins: [
     react(),
-    tsConfigPaths(),
     dts({
       include: ['src/lib/'],
       exclude: ['src/lib/**/*.test.ts'],
-      // Bundle the declarations into one file, then copy it for CommonJS consumers.
-      rollupTypes: true,
-      afterBuild: () => {
-        copyFileSync(resolve('dist', 'index.d.ts'), resolve('dist', 'index.d.cts'))
-      },
+      // One bundled declaration file per module format: index.d.mts and index.d.cts.
+      bundleTypes: true,
+      outDirs: [
+        { dir: 'dist', moduleFormat: 'esm' },
+        { dir: 'dist', moduleFormat: 'cjs' },
+      ],
     }),
   ],
+  resolve: {
+    // Lets the demo import from 'reactivous' (see paths in tsconfig.json).
+    tsconfigPaths: true,
+  },
   // public/ holds demo assets only; keep them out of the published dist.
   publicDir: command === 'build' ? false : 'public',
   test: {
@@ -40,7 +43,7 @@ export default defineConfig(({ command }) => ({
       // The package is "type": "module", so the UMD/CommonJS build needs a .cjs extension.
       fileName: (format) => format === 'es' ? 'reactivous.es.js' : 'reactivous.umd.cjs',
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: [...Object.keys(packageJson.peerDependencies)],
       output: {
         globals: {
